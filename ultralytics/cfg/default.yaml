@@ -1,0 +1,134 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# Default training settings and hyperparameters for medium-augmentation COCO training
+
+task: segment # (str) YOLO任务，例如：detect（检测），segment（分割），classify（分类），pose（姿态），obb（定向边界框）
+mode: train # (str) YOLO模式，例如：train（训练），val（验证），predict（预测），export（导出），track（跟踪），benchmark（基准测试）
+
+# 训练设置 -------------------------------------------------------------------------------------------------------
+model: # (str, optional) 模型文件路径，例如：yolov8n.pt，yolov8n.yaml
+data: # (str, optional) 数据文件路径，例如：coco8.yaml
+epochs: 100 # (int) 训练的轮数
+time: # (float, optional) 训练的小时数，如果提供则覆盖epochs
+patience: False  # (int) 在没有可观察的改善时等待的轮数，用于提前停止训练
+batch: 16 # (int) 每个批次的图像数量（-1表示自动批次）
+imgsz: 640 # (int | list) 输入图像大小，训练和验证模式为整数，预测和导出模式为列表[h,w]
+save: True # (bool) 保存训练检查点和预测结果
+save_period: -1 # (int) 每x轮保存检查点（如果<1则禁用）
+cache: False # (bool) True/ram, disk或False。使用缓存进行数据加载
+device: 0 # (int | str | list, optional) 运行的设备，例如：cuda device=0或device=0,1,2,3或device=cpu
+workers: 8 # (int) 数据加载的工作线程数量（如果使用DDP则为每个RANK）
+project:   # (str, optional) 项目名称
+name:  # (str, optional) 实验名称，结果保存到'project/name'目录
+exist_ok: False # (bool) 是否覆盖现有实验
+pretrained: True # (bool | str) 是否使用预训练模型（bool）或加载权重的模型（str）
+optimizer: AdamW # (str) 使用的优化器，选择=[SGD, Adam, Adamax, AdamW, NAdam, RAdam, RMSProp, auto]
+verbose: True # (bool) 是否打印详细输出
+seed: 0 # (int) 随机种子以确保可重复性
+deterministic: True # (bool) 是否启用确定性模式
+single_cls: False # (bool) 将多类数据训练为单类
+rect: False # (bool) 如果模式为'train'则为矩形训练，或者如果模式为'val'则为矩形验证
+cos_lr: True # (bool) 使用余弦学习率调度器
+close_mosaic: 10 # (int) 在最后几轮禁用马赛克增强（0表示禁用）
+resume: False # (bool) 从最后一个检查点恢复训练
+amp: True # (bool) 自动混合精度（AMP）训练，选择=[True, False]，True表示运行AMP检查
+fraction: 1.0 # (float) 训练数据集的分数（默认是1.0，即训练集中的所有图像）
+profile: False # (bool) 在训练期间记录ONNX和TensorRT速度以供记录
+freeze: None # (int | list, optional) 冻结前n层，或者在训练期间冻结层索引列表
+multi_scale: False # (bool) 在训练期间是否使用多尺度
+# 分割
+overlap_mask: True # (bool) 训练期间掩膜是否应重叠（仅限分割训练）
+mask_ratio: 4 # (int) 掩膜下采样比例（仅限分割训练）
+# 分类
+dropout: 0.0 # (float) 使用dropout正则化（仅限分类训练）
+
+# 验证/测试设置 ----------------------------------------------------------------------------------------------------
+val: True # (bool) 在训练期间验证/测试
+split: val # (str) 用于验证的数据集切分，例如：'val'，'test'或'train'
+save_json: False # (bool) 将结果保存为JSON文件
+save_hybrid: False # (bool) 保存标签的混合版本（标签 + 额外预测）
+conf: # (float, optional) 检测的对象置信度阈值（默认0.25用于预测，0.001用于验证）
+iou: 0.7 # (float) NMS的交并比（IoU）阈值
+max_det: 300 # (int) 每张图像的最大检测数量
+half: False # (bool) 使用半精度（FP16）
+dnn: False # (bool) 使用OpenCV DNN进行ONNX推理
+plots: True # (bool) 在训练/验证期间保存图表和图像
+
+# 预测设置 -----------------------------------------------------------------------------------------------------
+source: # (str, optional) 图像或视频的源目录
+vid_stride: 1 # (int) 视频帧率步幅
+stream_buffer: False # (bool) 缓冲所有流媒体帧（True）或返回最新帧（False）
+visualize: False # (bool) 可视化模型特征
+augment: False # (bool) 对预测源应用图像增强
+agnostic_nms: False # (bool) 类别无关的NMS
+classes: # (int | list[int], optional) 按类别过滤结果，例如：classes=0，或classes=[0,2,3]
+retina_masks: False # (bool) 使用高分辨率分割掩膜
+embed: # (list[int], optional) 从给定层返回特征向量/嵌入
+
+# 可视化设置 ---------------------------------------------------------------------------------------------------
+show: False # (bool) 如果环境允许，显示预测的图像和视频
+save_frames: False # (bool) 保存预测的单个视频帧
+save_txt: False # (bool) 将结果保存为.txt文件
+save_conf: False # (bool) 保存带有置信度分数的结果
+save_crop: False # (bool) 保存带有结果的裁剪图像
+show_labels: False # (bool) 显示预测标签，例如：'person'
+show_conf: False # (bool) 显示预测置信度，例如：'0.99'
+show_boxes: False # (bool) 显示预测框
+line_width: # (int, optional) 边界框的线宽。如果为None则按图像大小缩放。
+
+# 导出设置 ------------------------------------------------------------------------------------------------------
+format: torchscript # (str) 导出格式，选择见 https://docs.ultralytics.com/modes/export/#export-formats
+keras: False # (bool) 使用Keras
+optimize: False # (bool) TorchScript：针对移动设备优化
+int8: False # (bool) CoreML/TF INT8量化
+dynamic: False # (bool) ONNX/TF/TensorRT：动态轴
+simplify: True # (bool) ONNX：使用`onnxslim`简化模型
+opset: # (int, optional) ONNX：opset版本
+workspace: None # (int) TensorRT：工作空间大小（GB）
+nms: False # (bool) CoreML：添加NMS
+
+# 超参数 ------------------------------------------------------------------------------------------------------
+lr0: 0.01 # (float) 初始学习率（例如：SGD=1E-2，Adam=1E-3）
+lrf: 0.01 # (float) 最终学习率（lr0 * lrf）
+momentum: 0.937 # (float) SGD动量/Adam beta1
+weight_decay: 0.0005 # (float) 优化器权重衰减 5e-4
+warmup_epochs: 3.0 # (float) 预热轮数（可以是小数）
+warmup_momentum: 0.8 # (float) 预热初始动量
+warmup_bias_lr: 0.1 # (float) 预热初始偏置学习率
+box: 7.5 # (float) 盒子损失增益
+cls: 1.0 # (float) 类别损失增益（与像素缩放）
+dfl: 1.5 # (float) DFL损失增益
+pose: 12.0 # (float) 姿态损失增益
+kobj: 1.0 # (float) 关键点对象损失增益
+label_smoothing: 0.0 # (float) 标签平滑（分数）
+nbs: 64 # (int) 名义批次大小
+hsv_h: 0.015 #0.015 # (float) 图像HSV-色相增强（分数）
+hsv_s: 0.7 # (float) 图像HSV-饱和度增强（分数）
+hsv_v: 0.4 # (float) 图像HSV-亮度值增强（分数）
+degrees: 0.0 # (float) 图像旋转（+/-度）
+translate: 0.1 # (float) 图像平移（+/-分数）
+scale: 0.5 # (float) 图像缩放（+/-增益）
+shear: 0.0 # (float) 图像剪切（+/-度）
+perspective: 0.0 # (float) 图像透视（+/-分数），范围0-0.001
+flipud: 0.5 # (float) 图像上下翻转（概率）
+fliplr: 0.5 # (float) 图像左右翻转（概率）
+bgr: 0.0 # (float) 图像通道BGR（概率）
+mosaic: 1.0 # (float) 图像马赛克（概率）
+mixup: 0.0 # (float) 图像混合（概率）
+copy_paste: 0.0 # (float) 分割复制粘贴（概率）
+copy_paste_mode: "flip" # (str) 进行复制粘贴增强的方法（flip，mixup）
+auto_augment: randaugment # (str) 分类的自动增强策略（randaugment，autoaugment，augmix）
+erasing: 0.4 # (float) 分类训练期间随机擦除的概率（0-0.9），0表示不擦除，必须小于1.0。
+crop_fraction: 1.0 # (float) 分类的图像裁剪分数（0.1-1），1.0表示不裁剪，必须大于0。
+
+# 自定义config.yaml ---------------------------------------------------------------------------------------------------
+cfg: # (str, optional) 用于覆盖defaults.yaml
+
+# # 跟踪器设置 ------------------------------------------------------------------------------------------------------
+# tracker: botsort.yaml # (str) 跟踪器类型，选择=[botsort.yaml, bytetrack.yaml]
+# ############################################################
+# # IOUloss settings ------------------------------------------------------------------------------------------------------
+# iou_type: Ciou  # 支持iou/Giou/Diou/Ciou/Siou/Eiou/Wise-iou/MPDiou/Shape-iou/Powerful-iou/Unified-iou
+# Inner_iou: False  # 仅支持iou/Giou/Diou/Ciou/Siou/Eiou/Wise-iou/MPDiou/Shape-iou/Unified-iou, 不与alpha系列共用
+# Focal: False  # 仅支持iou/Giou/Diou/Ciou/Siou/Eiou/Unified-iou
+# Focaler: False  # 仅支持iou/Giou/Diou/Ciou/Siou/Eiou//MPDiou/Shape-iou/Unified-iou
+# alpha: 1  # 仅支持iou/Giou/Diou/Ciou/Siou/Eiou, 不与Inner_iou系列共用, 默认值为1

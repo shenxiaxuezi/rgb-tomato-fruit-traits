@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: If you use this software, please cite the associated paper.
+type: software
+title: RGB Tomato Fruit Traits
+version: 0.1.0
+date-released: '2026-12-06'
+license: AGPL-3.0
+authors:
+  - given-names: Ke
+    family-names: Zhang
+  - given-names: Aoxue
+    family-names: Shen
+  - given-names: Ruocheng
+    family-names: Gao
+  - given-names: Hong
+    family-names: Cheng
+  - given-names: Jie
+    family-names: Zhu
+  - given-names: Guan
+    family-names: Pang
+  - given-names: Yu
+    family-names: Wang
+  - given-names: Xia
+    family-names: Yao
+  - given-names: Pei
+    family-names: Zhang
+  - given-names: Jin
+    family-names: Sun
+preferred-citation:
+  type: article
+  title: RGB-based non-destructive measurement of greenhouse tomato fruit traits using high-fidelity segmentation
+  journal: Plants
+  year: 2026
+  authors:
+    - given-names: Ke
+      family-names: Zhang
+    - given-names: Aoxue
+      family-names: Shen
+    - given-names: Ruocheng
+      family-names: Gao
+    - given-names: Hong
+      family-names: Cheng
+    - given-names: Jie
+      family-names: Zhu
+    - given-names: Guan
+      family-names: Pang
+    - given-names: Yu
+      family-names: Wang
+    - given-names: Xia
+      family-names: Yao
+    - given-names: Pei
+      family-names: Zhang
+    - given-names: Jin
+      family-names: Sun

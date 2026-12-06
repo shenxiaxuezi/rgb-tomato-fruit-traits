@@ -1,0 +1,14 @@
+# Copy this file outside the repository and update the dataset path.
+# This class order follows the original tomatodate.yaml experiment configuration.
+# Paper terminology: green = immature; half-ripe = semi-ripe; ripe = mature.
+# Keep the order consistent with the exported segmentation TXT annotations.
+
+path: /absolute/path/to/dataset
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: green
+  1: half-ripe
+  2: ripe

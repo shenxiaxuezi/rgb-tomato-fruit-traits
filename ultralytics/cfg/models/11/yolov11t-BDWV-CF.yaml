@@ -1,0 +1,43 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLO11 object detection model with P3-P5 outputs. For Usage examples see https://docs.ultralytics.com/tasks/detect
+
+# Parameters
+nc: 80 # number of classes
+scales: # model compound scaling constants, i.e. 'model=yolo11n.yaml' will call yolo11.yaml with scale 'n'
+  # [depth, width, max_channels]
+  t: [0.50, 0.125, 1024]
+
+# YOLO11n backbone
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, Conv, [64, 3, 2]]       # 0-P1/2: 卷积层，下采样，输出通道64，核大小3x3，步长2
+  - [-1, 1, DWConv, [128, 3, 2]]    # 1-P2/4: 深度可分离卷积，下采样，输出通道128
+  - [-1, 2, C3k2, [256, False, 0.25]] # 2: 两次C3k2模块，输出通道256，宽度比0.25，轻量模块
+  - [-1, 1, DWConv, [256, 3, 2]]    # 3-P3/8: 深度可分离卷积，下采样到P3层
+  - [-1, 2, C3k2, [512, False, 0.25]] # 4: 两次C3k2模块，输出通道512
+  - [-1, 1, DWConv, [512, 3, 2]]    # 5-P4/16: 深度可分离卷积，下采样到P4层
+  - [-1, 2, C2f_Faster, [512]]      # 6: 两次C2f_Faster模块，用于快速特征融合，输出512通道
+  - [-1, 1, DWConv, [1024, 3, 2]]   # 7-P5/32: 深度可分离卷积，下采样到P5层
+  - [-1, 2, C2f_Faster, [1024]]     # 8: 两次C2f_Faster模块，提取高层语义信息，输出1024通道
+  - [-1, 1, SPPF, [1024, 5]]        # 9: SPPF模块（空间金字塔池化快速版），增强感受野
+  - [-1, 2, C2PSA, [1024]]          # 10: C2PSA模块，整合空间和通道注意力信息
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]] # 11: 上采样，将P5特征图放大2倍
+  - [[-1, 6], 1, Concat_BiFPN, [1]]           # 12: 融合上采样后的特征与P4特征
+  - [-1, 2, VoVGSCSP, [512]]                  # 13: VoVGSCSP模块处理融合后的特征，输出512通道
+  
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]] # 14: 再次上采样，将特征图放大2倍
+  - [[-1, 4], 1, Concat_BiFPN, [1]]           # 15: 融合上采样后的特征与P3特征
+  - [-1, 2, VoVGSCSP, [256]]                  # 16: VoVGSCSP模块，输出256通道，用于小目标检测（P3/8-small）
+
+  - [-1, 1, GSConv, [256, 3, 2]]              # 17: 使用GSConv对特征进行下采样
+  - [[-1, 13], 1, Concat_BiFPN, [1]]          # 18: 融合下采样特征与中尺度特征P4
+  - [-1, 2, VoVGSCSP, [512]]                  # 19: VoVGSCSP模块，输出512通道，用于中目标检测（P4/16-medium）
+
+  - [-1, 1, GSConv, [512, 3, 2]]              # 20: 使用GSConv对特征进行下采样
+  - [[-1, 10], 1, Concat_BiFPN, [1]]          # 21: 融合下采样特征与大尺度特征P5
+  - [-1, 2, C2f_Faster, [1024]]               # 22: C2f_Faster模块，输出1024通道，用于大目标检测（P5/32-large）
+
+  - [[16, 19, 22], 1, Detect, [nc]]           # 23: Detect模块，结合小（P3）、中（P4）、大（P5）三个尺度进行目标检测
+
