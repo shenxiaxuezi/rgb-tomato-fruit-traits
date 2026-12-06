@@ -5,6 +5,7 @@ title: RGB Tomato Fruit Traits
 version: 0.1.0
 date-released: '2026-12-06'
 license: AGPL-3.0
+repository-code: 'https://github.com/shenxiaxuezi/rgb-tomato-fruit-traits'
 authors:
   - given-names: Ke
     family-names: Zhang
